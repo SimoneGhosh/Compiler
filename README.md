@@ -68,3 +68,21 @@ Architecture of virtual machine
     3. constIndex to get to the constant in vm.constants and then push it on to the stack. vm.push checks the stack size, adding the object and incrementing the stackpointer, sp
 
 Compiling Expressions
+
+Conditional
+
+- interpretor ![alt text](notes/image.png)
+- compiler ![alt text](notes/image-1.png) ![alt text](notes/image-2.png)
+
+- Problem:
+    - But how do we tell the machine to either execute the one part or the other part, depending on the result of the OpGreaterThan instruction?
+
+    - When we come across an *ast.IfExpression in the evaluator package’s Eval function, we evaluate its Condition and check the result with the isTruthy function. In case the value is truthy, we Eval the Consequence of the *ast.IfExpression. If it’s not truthy and the *ast.IfExpression has an Alternative, we Eval that instead. But if we don’t have an Alternative, we return an *object.Null.
+    - All in all, implementing conditionals took us only around 50 lines of code. And the reason why it was so easy to implement was that we had the AST nodes on our hands. We could decide which side of the *ast.IfExpression to evaluate, because we had both available to us in the evaluator.
+    - That’s not the case anymore. Instead of walking down the AST and executing it at the same time, we now turn the AST into bytecode and flatten it. “Flatten” because bytecode is a sequence of instructions and there are no child nodes we can choose to walk down or not.
+
+- Solution: 
+    - define two jump opcodes: one comes with a condition (“jump only if not true”) and one does not (“just jump”). They’ll both have one operand, the index of the instruction where the VM should jump to.
+        - Which operand do we give this jump instruction? Where do we tell the VM to jump to? We don’t know yet. Since we haven’t compiled the consequence or the alternative branch yet, we don’t how many instructions we’re going to emit, which means we don’t know how many instructions we have to jump over
+
+    -  back-patching: Instead of removing our c.emit(code.OpJumpNotTruthy, 9999) call, we’ll leave it exactly as it is. We won’t even change the 9999. Instead, we’ll use Position field of the c.lastInstruction again. That allows us to go back to the OpJumpNotTruthy instruction we emitted and change the 9999 into the real operand. And when do we do that? That’s the kicker, the beautiful bit. We’ll modify the operand of the OpJumpNotTruthy after we compiled the node.Consequence. At that point, we’ll know how far the VM has to jump and have the correct offset with which to replace the 9999.
