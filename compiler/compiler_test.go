@@ -220,7 +220,7 @@ func TestConditionals(t *testing.T) {
 	runCompilerTests(t, tests)
 }
 
-func TestGlobalStatements(t *testing.T) {
+func TestGlobalLetStatements(t *testing.T) {
 	tests := []compilerTestCase{
 		{
 			input: `
@@ -240,7 +240,7 @@ func TestGlobalStatements(t *testing.T) {
 			let one = 1;
 			one;
 			`,
-			expectedConstants: []interface{}{1, 2},
+			expectedConstants: []interface{}{1},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpSetGlobal, 0),
@@ -254,7 +254,7 @@ func TestGlobalStatements(t *testing.T) {
 			let two = one;
 			two
 			`,
-			expectedConstants: []interface{}{1, 2},
+			expectedConstants: []interface{}{1},
 			expectedInstructions: []code.Instructions{
 				code.Make(code.OpConstant, 0),
 				code.Make(code.OpSetGlobal, 0),
