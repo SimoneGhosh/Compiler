@@ -86,3 +86,43 @@ Conditional
         - Which operand do we give this jump instruction? Where do we tell the VM to jump to? We don’t know yet. Since we haven’t compiled the consequence or the alternative branch yet, we don’t how many instructions we’re going to emit, which means we don’t know how many instructions we have to jump over
 
     -  back-patching: Instead of removing our c.emit(code.OpJumpNotTruthy, 9999) call, we’ll leave it exactly as it is. We won’t even change the 9999. Instead, we’ll use Position field of the c.lastInstruction again. That allows us to go back to the OpJumpNotTruthy instruction we emitted and change the 9999 into the real operand. And when do we do that? That’s the kicker, the beautiful bit. We’ll modify the operand of the OpJumpNotTruthy after we compiled the node.Consequence. At that point, we’ll know how far the VM has to jump and have the correct offset with which to replace the 9999.
+
+Bindings 
+- need one to tell the VM to bind a value to an identifier and another one to retrieve the value previously bound to an identifier
+- main task when implementing bindings is to have the identifiers correctly resolve to the values they were previously bound to.
+- can’t just pass around identifiers in bytecode – the operands to our opcodes are integers. 
+1. How do we then represent the identifier in these new instructions?
+    - seen the identifier before, we’ll reuse the previously assigned number
+    - use increasing numbers, starting with 0.
+2. how do we reference the value that should be bound to the identifier?
+    - stack
+    - push the value on to the stack and tell the VM: “now bind the topmost stack element to this identifier
+3. When creating binding (assign val to name), which number to choose for identifier 
+    - symbol table
+        - data structure used in interpreters and compilers to associate identifiers with information
+        - identifier = symbol
+        - info = location, scope, prev declared, type for val
+        - “define” an identifier in a given scope to associate some information with it.
+        - "resolve" the identifier to this information
+        -  information itself we’ll call the “symbol”
+        - identifier is associated with a symbol and the symbol itself is what contains information
+
+    - Use symbol table to associate identifiers with a scope and a unique number
+        1. Associate identifiers in the global scope with a unique number
+        2. Get the previously associated number for a given identifier
+
+- two new opcodes: OpSetGlobal and OpGetGlobal
+    - mechanism to associate identifiers with numbers while compiling
+    - and a globals store in the VM
+- 16-bit-wide operand that holds a number: the unique number we previously assigned to an identifier
+- compile a let statement: emit an OpSetGlobal instruction to create a binding
+- compile an identifier: emit an OpGetGlobal instruction to retrieve a value
+
+![alt text](notes/image-3.png)
+![alt text](notes/image-4.png)
+
+- In the VM  
+    - Global store: use a slice to implement the creation and retrieval of global bindings.
+    - use the operands of the OpSetGlobal and OpGetGlobal instructions as indexes into it
+    - Execute OpSetGlobal instruction: read in the operand, pop the topmost value off the stack and save it to the globals store at the index encoded in the operand. 
+    - Execute OpGetGlobal instruction: use the operand to retrieve the value from the globals store and push it on to the stack.
