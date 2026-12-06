@@ -92,11 +92,24 @@ Bindings
 - main task when implementing bindings is to have the identifiers correctly resolve to the values they were previously bound to.
 - can’t just pass around identifiers in bytecode – the operands to our opcodes are integers. 
 1. How do we then represent the identifier in these new instructions?
-    - een the identifier before, we’ll reuse the previously assigned number
+    - seen the identifier before, we’ll reuse the previously assigned number
     - use increasing numbers, starting with 0.
 2. how do we reference the value that should be bound to the identifier?
     - stack
     - push the value on to the stack and tell the VM: “now bind the topmost stack element to this identifier
+3. When creating binding (assign val to name), which number to choose for identifier 
+    - symbol table
+        - data structure used in interpreters and compilers to associate identifiers with information
+        - identifier = symbol
+        - info = location, scope, prev declared, type for val
+        - “define” an identifier in a given scope to associate some information with it.
+        - "resolve" the identifier to this information
+        -  information itself we’ll call the “symbol”
+        - identifier is associated with a symbol and the symbol itself is what contains information
+
+    - Use symbol table to associate identifiers with a scope and a unique number
+        1. Associate identifiers in the global scope with a unique number
+        2. Get the previously associated number for a given identifier
 
 - two new opcodes: OpSetGlobal and OpGetGlobal
     - mechanism to associate identifiers with numbers while compiling
