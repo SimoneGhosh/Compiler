@@ -383,3 +383,18 @@ func testIntegerObject(expected int64, actual object.Object) error {
 
 	return nil
 }
+
+func TestStringExpressions(t *testing.T) {
+	tests := []compilerTestCase {
+		{
+			input: `"monkey"`,
+			expectedConstants: []interfae{}{"monkey"},
+			expectedInstructions: []code.Instructions{
+				code.Make(code.OpConstant, 0),
+				code.Make(code.OpPop),
+			},
+		},
+	}
+	
+	runCompilerTests(t, tests)
+}
