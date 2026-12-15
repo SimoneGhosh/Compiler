@@ -126,3 +126,5 @@ Bindings
     - use the operands of the OpSetGlobal and OpGetGlobal instructions as indexes into it
     - Execute OpSetGlobal instruction: read in the operand, pop the topmost value off the stack and save it to the globals store at the index encoded in the operand. 
     - Execute OpGetGlobal instruction: use the operand to retrieve the value from the globals store and push it on to the stack.
+
+Strings, Array, Hash
