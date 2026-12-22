@@ -185,7 +185,7 @@ func (h *Hash) Inspect() string {
 }
 
 type CompiledFunction struct {
-	instructions code.Instructions
+	Instructions code.Instructions
 }
 
 func (cf *CompiledFunction) Type() ObjectType { return COMPILED_FUNCTION_OBJ}
