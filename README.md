@@ -128,3 +128,31 @@ Bindings
     - Execute OpGetGlobal instruction: use the operand to retrieve the value from the globals store and push it on to the stack.
 
 Strings, Array, Hash
+
+Functions
+- Questions to be answered:
+1. How to represent functions?
+    Monkey functions are also first-class citizens that can be passed around and returned from other functions
+2. How to represent a series of instructions that can be passed around?
+3. How to get VM to execute the instructions of a finction?
+4. How to get VM to return back to the instructions previously executing?
+5. How to get VM to pass arguements to function?
+
+1. How to represent functions
+    - compiler trns functions -> series of monkey bytecode instructions
+
+    Questions for representing functions
+    1. Where to store series of instructions?
+        - Why not pass to VM like main program, why seperate instructions: Already pass instructions of main program to VM. Do not want to mix main prgm instructions with the functions. Later would need to untagle them. 
+        - Note: Monkey functions are Monkey values, functions can be bound to names, returned from other functions, passed as arguements, produced by expressions. 
+        - expressions are the function literals, values produced by function literals are constant.
+
+        - Solution: Store functions as function literals, constant values. 
+
+    2. How to hand it to the VM?
+        - Pass function literals to VM as constants, compiler them into sequences of instructions and add to compilers pool of constants. OpConstant adds compiled function to stack.
+
+    3. How to represent the sequences of instructions, so they can be added to the constant pool and loaded on to the stack?
+        -  a function object that holds bytecode instead of AST nodes (from interpreter) -> new object.CompiledFunction
+        - object.CompiledFunction holds code.Instructions. Since it is an object.Object, I can add as a constant to compiler.Bytecode and load it in the VM.
+
