@@ -156,3 +156,29 @@ Functions
         -  a function object that holds bytecode instead of AST nodes (from interpreter) -> new object.CompiledFunction
         - object.CompiledFunction holds code.Instructions. Since it is an object.Object, I can add as a constant to compiler.Bytecode and load it in the VM.
 
+2. What opcodes are needed to execute functions?
+    1. Are new opcoded needed to compile 
+        let fivePlusTen = fn() { 5 + 10 };
+        fivePlusTen();
+
+        do not need: opcode for function literals, as they will be compiled as *object.CompiledFunctions which are constants. And can be loaded on to VM stack with OpConstant instructions. Already know how to bind function to name.
+
+        Need: call expressions (2nd line). This will be represented in AST by *ast.CallExpression and it will be compiled to an instruction that tells the VM to execute the function. This will be opcode called OpCall with no operands. 
+
+        OpCall, calling convention:
+        1. Put function to call on stack with OpConstant
+        2. Issue OpCall that tells VM to execute the function on top of stack
+
+    2. How to tell VM to return from a called function?
+        - need to differentiate between 2 cases where VM has to return from a function
+            1. function returning something (implicit or explicit)
+            2. when the execution of a function ends without anything being returned
+
+        - OpReturnValue and tells the VM to return from the function with a return value
+            1. Explicit: Compile the ret statement, so ret val on top of stack, emit OpReturnValue.
+            2. Implicit: return value produced by expression statement (if last)
+                - earlier, made it so expression statement do not leave value with OpPop
+                - How to combine clean stack and implicit returns?
+            3. Return nothing: fn() {}
+                - what do these functions produce? Since a function call is an expression, which produce values. 
+                - return *object.Null, VM to return vm.Null if no OpReturnValue -> OpReturn tell the VM to return from current function
