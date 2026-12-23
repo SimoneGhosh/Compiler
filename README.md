@@ -205,3 +205,17 @@ Functions
         - implicit return value and the OpPop instruction must be replaced by an OpReturnValue instruction.
         -  fix is after the compilation of a function’s body and before leaving the scope
         - refactor lastInstructionIsPop to lastInstructionIs to  check whether the last instruction is an OpPop instruction and, if necessary, turn it into an OpReturnValue
+
+    4. adding frames
+        - Frame is a data structure that holds execution relevant info. Solution is to tie function calls and instructions together. 
+
+        - frame has 2 fields
+            1. ip  instruction pointer in this frame, for this function
+            2. fn: fn points to the compiled function referenced by the frame
+
+        - all the data used by the main loop of the VM in one place. And the frame being currently executed is the one sitting on top of the call stack
+
+        - VM so that it not only uses frames for functions, but also treats the main program, the bytecode.Instructions, as if it were a function
+
+        using frames
+        1.  allocate frames slice and push the outermost, the “main frame”, on to it
