@@ -182,3 +182,16 @@ Functions
             3. Return nothing: fn() {}
                 - what do these functions produce? Since a function call is an expression, which produce values. 
                 - return *object.Null, VM to return vm.Null if no OpReturnValue -> OpReturn tell the VM to return from current function
+
+3. Compiling Function literals
+    1. Write test ![alt text](notes/image.png)
+    2. Adding scopes
+        - instead of using a single slice and the two separate fields  (lastInstruction and previousInstruction) to track emitted instructions
+        - bundle together in a compilation scope and use a stack of compilation scopes.
+
+        1. enter a new scope, push new CompilationScope on scope stack
+        2. While inside scope, emit method of compiler modify onl the fields od current CompilationScope
+        3. done compiling function, leave scope by popping off the scope stack and putting the instructions in a new *object.CompiledFunction
+
+        - enterScope: pushing instructions CompilationScopes on new scopes stack
+        - leaveScope: popping instructions from stack
