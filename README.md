@@ -195,3 +195,13 @@ Functions
 
         - enterScope: pushing instructions CompilationScopes on new scopes stack
         - leaveScope: popping instructions from stack
+
+    3. Compiling scopes
+        - change where emitted instructions are stored when compiling a function
+        - when a new *ast.FunctionLiteral, enter a new scope by c.enterScope, then compile node.Body
+        - take the just-filled slice of instructions off the stack of CompilationScopes with c.leaveScope
+        - create a new *object.CompiledFunction that holds these instructions, and add to constant pool
+
+        - implicit return value and the OpPop instruction must be replaced by an OpReturnValue instruction.
+        -  fix is after the compilation of a function’s body and before leaving the scope
+        - refactor lastInstructionIsPop to lastInstructionIs to  check whether the last instruction is an OpPop instruction and, if necessary, turn it into an OpReturnValue
