@@ -156,3 +156,66 @@ Functions
         -  a function object that holds bytecode instead of AST nodes (from interpreter) -> new object.CompiledFunction
         - object.CompiledFunction holds code.Instructions. Since it is an object.Object, I can add as a constant to compiler.Bytecode and load it in the VM.
 
+2. What opcodes are needed to execute functions?
+    1. Are new opcoded needed to compile 
+        let fivePlusTen = fn() { 5 + 10 };
+        fivePlusTen();
+
+        do not need: opcode for function literals, as they will be compiled as *object.CompiledFunctions which are constants. And can be loaded on to VM stack with OpConstant instructions. Already know how to bind function to name.
+
+        Need: call expressions (2nd line). This will be represented in AST by *ast.CallExpression and it will be compiled to an instruction that tells the VM to execute the function. This will be opcode called OpCall with no operands. 
+
+        OpCall, calling convention:
+        1. Put function to call on stack with OpConstant
+        2. Issue OpCall that tells VM to execute the function on top of stack
+
+    2. How to tell VM to return from a called function?
+        - need to differentiate between 2 cases where VM has to return from a function
+            1. function returning something (implicit or explicit)
+            2. when the execution of a function ends without anything being returned
+
+        - OpReturnValue and tells the VM to return from the function with a return value
+            1. Explicit: Compile the ret statement, so ret val on top of stack, emit OpReturnValue.
+            2. Implicit: return value produced by expression statement (if last)
+                - earlier, made it so expression statement do not leave value with OpPop
+                - How to combine clean stack and implicit returns?
+            3. Return nothing: fn() {}
+                - what do these functions produce? Since a function call is an expression, which produce values. 
+                - return *object.Null, VM to return vm.Null if no OpReturnValue -> OpReturn tell the VM to return from current function
+
+3. Compiling Function literals
+    1. Write test ![alt text](notes/image.png)
+    2. Adding scopes
+        - instead of using a single slice and the two separate fields  (lastInstruction and previousInstruction) to track emitted instructions
+        - bundle together in a compilation scope and use a stack of compilation scopes.
+
+        1. enter a new scope, push new CompilationScope on scope stack
+        2. While inside scope, emit method of compiler modify onl the fields od current CompilationScope
+        3. done compiling function, leave scope by popping off the scope stack and putting the instructions in a new *object.CompiledFunction
+
+        - enterScope: pushing instructions CompilationScopes on new scopes stack
+        - leaveScope: popping instructions from stack
+
+    3. Compiling scopes
+        - change where emitted instructions are stored when compiling a function
+        - when a new *ast.FunctionLiteral, enter a new scope by c.enterScope, then compile node.Body
+        - take the just-filled slice of instructions off the stack of CompilationScopes with c.leaveScope
+        - create a new *object.CompiledFunction that holds these instructions, and add to constant pool
+
+        - implicit return value and the OpPop instruction must be replaced by an OpReturnValue instruction.
+        -  fix is after the compilation of a function’s body and before leaving the scope
+        - refactor lastInstructionIsPop to lastInstructionIs to  check whether the last instruction is an OpPop instruction and, if necessary, turn it into an OpReturnValue
+
+    4. adding frames
+        - Frame is a data structure that holds execution relevant info. Solution is to tie function calls and instructions together. 
+
+        - frame has 2 fields
+            1. ip  instruction pointer in this frame, for this function
+            2. fn: fn points to the compiled function referenced by the frame
+
+        - all the data used by the main loop of the VM in one place. And the frame being currently executed is the one sitting on top of the call stack
+
+        - VM so that it not only uses frames for functions, but also treats the main program, the bytecode.Instructions, as if it were a function
+
+        using frames
+        1.  allocate frames slice and push the outermost, the “main frame”, on to it
