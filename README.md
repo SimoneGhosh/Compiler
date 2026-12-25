@@ -219,3 +219,11 @@ Functions
 
         using frames
         1.  allocate frames slice and push the outermost, the “main frame”, on to it
+
+4. Local bindings
+    1. opcodes for local bindings
+        - opcodes that tell the VM to create local binding and to retrieve them.
+    2. compiling locals
+        - compiler can distinguish between local bindings and global, locals with same name in different functions.
+    3. implementing local bindings in VM
+        - new stack
