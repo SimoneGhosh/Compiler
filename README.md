@@ -239,4 +239,8 @@ Functions
         - question: how does vm know how many args on top of stack, needed for when pushing a new frame, as before the funtion should be called off stack.  How to reach the function on the stack so we can execute it?
             - give the OpCall opcode an operand that holds the number of arguments of the call.
     2. Resolving references to args
+        - How do we access them while the function is executing?
+            - treat as local binding, emitting OpGetLocal instructions for every reference to a function’s parameter
+
+            - alt:add a new opcode, something like OpGetArgument, that tells the VM to push the argument on to the stack? For that we would need to give the arguments their own scope and index in the symbol table. Otherwise we wouldn’t know which opcode to emit when we come across a reference to an argument. (unnecessary because args are the same as local bindings in monkey)
     3. Args in the VM
