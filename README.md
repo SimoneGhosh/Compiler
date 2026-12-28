@@ -227,3 +227,16 @@ Functions
         - compiler can distinguish between local bindings and global, locals with same name in different functions.
     3. implementing local bindings in VM
         - new stack
+
+5. Arguements
+    arguments to function calls are a special case of local binding
+    - arguements are implicitly bound to names
+
+    1. Compiling calls with args
+        - questions: where to py args to the function call memory location and calling convention
+            - store in stack
+            - push args on stack right after the function has been pushed
+        - question: how does vm know how many args on top of stack, needed for when pushing a new frame, as before the funtion should be called off stack.  How to reach the function on the stack so we can execute it?
+            - give the OpCall opcode an operand that holds the number of arguments of the call.
+    2. Resolving references to args
+    3. Args in the VM
