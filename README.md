@@ -244,3 +244,14 @@ Functions
 
             - alt:add a new opcode, something like OpGetArgument, that tells the VM to push the argument on to the stack? For that we would need to give the arguments their own scope and index in the symbol table. Otherwise we wouldn’t know which opcode to emit when we come across a reference to an argument. (unnecessary because args are the same as local bindings in monkey)
     3. Args in the VM
+        - Instead of simply grabbing the function off the top of the stack, we calculate its position by decoding the operand, numArgs, and subtracting it from vm.sp. The additional -1 is there because vm.sp doesn’t point to the topmost element on the stack, but the slot where the next element will be pushed.
+
+        - why can’t the VM find arguments?  because our stack pointer is too high
+            - Right before we execute a function we set basePointer to the current value of vm.sp. Then we increase vm.sp by the number of locals the function’s going to use, which gives us what we called “the hole”: N slots on the stack which we can use to store and retrieve local bindings.
+
+            -  What makes our tests fail is that before we execute the function, we already have things on the stack we want to use as locals: the arguments of the call. And we want to access them with the same formula we use for other local bindings: basePointer plus individual local-binding index. The problem is that when we now initialize a new frame, the stack looks like this:
+            ![alt text](image.png)
+
+            - problem: We set basePointer to the current value of vm.sp after we pushed the arguments on the stack. That leads to basePointer plus the index of the local binding pointing to empty stack slots. And the result of that is that the VM gets nils instead of the arguments it wants.
+
+            - solution: need to adjust the basePointer. We can’t just clone vm.sp anymore. But the new and correct formula for basePointer is not much harder to understand: basePointer = vm.sp - numArguments. That results in this stack layout at the start of a function call:![alt text](image-1.png)
